@@ -1,74 +1,73 @@
 ---
 name: dhbw-presentation
-description: Guide and automate creating, developing, styling, and exporting DHBW Ravensburg presentations using Marp. Enforces corporate identity, branch workflows, safe layout boundaries, and Tufte-style SVG plots.
+description: Create, edit, style, debug, and export DHBW Ravensburg Marp presentations (slides.md) including scientific SVG plots, architecture diagrams, and PDF/PPTX/HTML builds. Enforces git branch isolation, corporate design tokens, strict 16:9 safe-area bounds, and high data-ink ratio visualizations.
 ---
 
-# DHBW Ravensburg Marp Presentation Skill
+# DHBW Ravensburg Marp Presentation
 
-This skill guides an AI assistant in creating, maintaining, and exporting academic and professional presentations for the **Duale Hochschule Baden-Württemberg (DHBW) Ravensburg** using Marp.
+Instructions for building, styling, and exporting academic and technical presentations for DHBW Ravensburg with Marp.
 
----
+## Output Hygiene (Prevent Instruction Leakage)
 
-## 🎯 When to Use This Skill
+- Treat every rule and term in this document as **internal layout/rendering logic**, never as slide text.
+- NEVER write meta-terminology from these instructions (such as "Data-Ink Ratio", "Corporate Design", "KPI Card", "Safe Zone", "Marp", or CSS variable names) into slide titles, subtitles, bullets, captions, or speaker notes unless the talk itself is explicitly about visualization theory.
+- Maintain a clean academic register: do not place decorative emojis in slide headings, cards, or bullet lists.
 
-Activate or refer to this skill whenever the user wants to:
-1. Create a new presentation or branch for a project/bachelor thesis at DHBW Ravensburg.
-2. Add, modify, or format slides in `slides.md`.
-3. Create scientific plots, system architectures, or evaluation metrics.
-4. Export presentations to standalone HTML, PDF, or PowerPoint (PPTX).
-5. Debug layout, typography, or alignment issues in Marp.
+## Git Branching Protocol
 
----
+1. **Verify branch first:** Always run `git branch --show-current` before editing `slides.md` or assets.
+2. **Keep `main` untouched:** `main` is the clean template branch. NEVER edit or commit presentation content on `main`.
+3. **Create topic branches via npm:** If currently on `main` or starting a new presentation, initialize a branch first:
+   ```bash
+   npm run new <topic-slug>
+   # Example: npm run new t2000-praxisarbeit
+   ```
+4. **Isolate commits:** Commit all slide and asset changes exclusively to the active presentation branch.
 
-## 🌿 Branching Protocol
+## Corporate Design & Viewport Constraints
 
-* **Rule 1:** `main` is the pristine template. NEVER write presentation-specific content directly on `main`.
-* **Rule 2:** To start a new presentation, create a branch:
-  ```bash
-  npm run new <themen-name>
-  # Example: npm run new t2000-praxisarbeit
-  ```
-* **Rule 3:** Commit slide changes in that specific presentation branch.
+### Color Tokens
+Use CSS custom properties (`var(--dhbw-...)`) in slide HTML/CSS, and raw hex codes inside inline `<svg>` attributes for reliable PDF/PPTX export:
+- `--dhbw-red`: `#E2001A` — primary brand accent, bullets, focal data series, key metrics (use selectively for emphasis)
+- `--dhbw-dark-red`: `#8E130A` — secondary accent, code highlights
+- `--dhbw-slate`: `#5C6971` — headers, subtitles, chart axes, chapter backgrounds
+- `--dhbw-dark`: `#22252A` — primary text, slide titles, direct plot annotations
+- `--dhbw-light`: `#F8F9FA` — card backgrounds, subtle surface highlights
+- `--dhbw-light-border`: `#E2E6E9` — dividers, card borders, subtle reference lines
 
----
+### Strict 16:9 Safe Area (Zero Overflow)
+- **Slide canvas:** `1280px` × `720px` (16:9).
+- **Vertical content budget:** Maximum **572px** usable height (reserved `top: 86px` header and `bottom: 62px` footer).
+- **Mandatory two-column split:** Whenever a slide combines metric/KPI cards with a plot or diagram, ALWAYS place them side by side inside `<div class="columns">`—never stack them vertically.
+- **Bounded SVG height:** Every inline `<svg>` MUST declare a `viewBox` and constrain rendered height (e.g., `style="max-height: 420px; width: 100%; height: auto;"`) so plots never bleed into the `62px` footer margin.
 
-## 🎨 DHBW Corporate Design Standards
+## Scientific Visualization Rules (Maximize Data-Ink Ratio)
 
-### Color Constants
-* `--dhbw-red`: `#E2001A` (Primary brand accent, bullets, key numbers)
-* `--dhbw-dark-red`: `#8E130A` (Secondary dark red, code highlights)
-* `--dhbw-slate`: `#5C6971` (Slate grey, headers, subtitles, chapter backgrounds)
-* `--dhbw-dark`: `#22252A` (Text, titles)
-* `--dhbw-light`: `#F8F9FA` (Cards, background highlights)
-* `--dhbw-light-border`: `#E2E6E9` (Dividers, borders)
+1. **Vector-only graphics:** Always render plots, charts, and system architectures as clean, responsive inline `<svg>`. Never use raster formats (PNG, JPEG, WebP) for diagrams or data plots.
+2. **Maximize Data-Ink Ratio:** Every visible stroke must represent data or essential structural context.
+   - Eliminate chartjunk: no outer chart frames, tinted plot backgrounds, drop shadows, 3D effects, or dense gridlines.
+   - Keep axes minimal: thin `#5C6971` axis lines; add `#E2E6E9` reference lines only when exact threshold reading is necessary.
+   - Prefer direct series and value labels placed next to lines/bars over detached legend boxes where space allows.
+3. **Plain SVG typography (no LaTeX):** SVG `<text>` nodes do not compile LaTeX. Never write `\textbf`, `\frac`, or `$...$` inside `<svg>` markup or chat snippets meant for SVG labels. Use Unicode math characters (`Δ`, `σ`, `μ`, `≤`, `×`, `±`), `<tspan>` offsets for sub-/superscripts, and standard `font-weight` attributes.
+4. **Plot color hierarchy:**
+   - `#E2001A` — primary data series or highlighted finding
+   - `#5C6971` — axes, tick labels, secondary comparison series
+   - `#9AA5AC` — baselines, confidence bounds, reference methods
+   - `#22252A` — direct value callouts
 
-### Strict Layout Constraints (Preventing Overflow)
-* Slide dimensions: `1280px` x `720px` (16:9).
-* Safe content vertical area: **max 572px** (between `top: 86px` and `bottom: 62px`).
-* **Rule:** If a slide contains both KPI cards and an SVG plot/diagram, ALWAYS use a two-column layout (`<div class="columns">`) instead of stacking them vertically.
-
----
-
-## 📊 Scientific Data Visualization Rules
-
-1. **Always SVG:** Never generate or use PNG/JPEG for data plots; always use clean, responsive SVG.
-2. **Tufte Style:** Follow Edward Tufte's principles (high data-to-ink ratio, minimal axes, no decorative clutter).
-3. **No LaTeX Code in SVGs or Chat:** Never use `\textbf` or LaTeX annotations inside SVG plots.
-4. **Colors in Plots:** Use `#E2001A` for the primary data series, `#5C6971` for axes and secondary series, `#9AA5AC` for baselines.
-
----
-
-## 🚀 Execution & Build Commands
+## Build & Verification Commands
 
 ```bash
-# Start live development server (Port 8080 with auto-reload)
+# Live development server (Port 8080, auto-reload)
 npm start
 
-# Build all formats (HTML, PDF, PPTX)
+# Export all formats (HTML, PDF, PPTX)
 npm run build:all
 
-# Individual builds
-npm run build:html  # dist/index.html
-npm run build:pdf   # dist/slides.pdf
-npm run build:pptx  # dist/slides.pptx
+# Single-format exports
+npm run build:html  # -> dist/index.html
+npm run build:pdf   # -> dist/slides.pdf
+npm run build:pptx  # -> dist/slides.pptx
 ```
+
+After adding or resizing layouts and SVGs, run `npm run build:pdf` (or check the live preview) to confirm zero vertical overflow across all edited slides.
